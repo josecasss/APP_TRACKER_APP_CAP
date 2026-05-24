@@ -1,0 +1,6 @@
+statusId,statusDescription,criticality,createdAt,createdBy,modifiedAt,modifiedBy
+00,ASSET OK,3,2012-07-28T23:00:00.000Z,createdBy.awbu7@example.net,2002-11-09T23:00:00.000Z,modifiedBy.awbu7@example.org
+01,ASSET DAMAGED,1,2020-03-07T23:00:00.000Z,createdBy.66nem@example.org,2021-12-16T23:00:00.000Z,modifiedBy.66nem@example.org
+02,NOT MATCH COST CENTER,2,2008-04-18T23:00:00.000Z,createdBy.66neq@example.net,2004-09-28T23:00:00.000Z,modifiedBy.66neq@example.org
+03,WRITE OFF,5,2012-10-10T23:00:00.000Z,createdBy.66nej@example.net,2006-10-17T23:00:00.000Z,modifiedBy.66nej@example.com
+04,SOLD,0,2020-03-07T23:00:00.000Z,createdBy.66nem@example.org,2021-12-16T23:00:00.000Z,modifiedBy.66nem@example.org

@@ -1,0 +1,3418 @@
+{
+  "namespace": "assets.tracker",
+  "definitions": {
+    "assets.tracker.Assets": {
+      "kind": "entity",
+      "includes": [
+        "cuid",
+        "managed"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "asset": {
+          "@changelog": true,
+          "type": "cds.String",
+          "length": 10
+        },
+        "assetSubnumber": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "assetTagNumber": {
+          "@Core.Computed": true,
+          "type": "cds.String",
+          "length": 30,
+          "value": {
+            "xpr": [
+              {
+                "ref": [
+                  "asset"
+                ]
+              },
+              "||",
+              {
+                "val": "-"
+              },
+              "||",
+              {
+                "ref": [
+                  "assetSubnumber"
+                ]
+              }
+            ]
+          }
+        },
+        "assetDescription": {
+          "@changelog": true,
+          "type": "cds.String",
+          "length": 40
+        },
+        "inventoryNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "serialNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "costCenter": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "mainAssetNumber": {
+          "type": "cds.String",
+          "length": 8
+        },
+        "attachments": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "targetAspect": "Attachments",
+          "target": "assets.tracker.Assets.attachments",
+          "on": [
+            {
+              "ref": [
+                "attachments",
+                "up_"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "status": {
+          "@changelog": true,
+          "type": "cds.Association",
+          "target": "assets.tracker.AssetStatus",
+          "keys": [
+            {
+              "ref": [
+                "statusId"
+              ]
+            }
+          ]
+        },
+        "changes": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.changelog.ChangeView",
+          "on": [
+            {
+              "ref": [
+                "changes",
+                "entityKey"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "assets.tracker.AssetStatus": {
+      "kind": "entity",
+      "includes": [
+        "managed"
+      ],
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "statusId": {
+          "key": true,
+          "type": "cds.String",
+          "length": 2,
+          "enum": {
+            "ASSET_OK": {
+              "val": "00"
+            },
+            "ASSET_DAMAGED": {
+              "val": "01"
+            },
+            "NOT_MATCH_COST_CENTER": {
+              "val": "02"
+            },
+            "WRITE_OFF": {
+              "val": "03"
+            },
+            "SOLD": {
+              "val": "04"
+            }
+          }
+        },
+        "statusDescription": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "criticality": {
+          "type": "cds.Integer"
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "AssetTrackingService": {
+      "@source": "srv/assets-service.cds",
+      "kind": "service"
+    },
+    "AssetTrackingService.Assets": {
+      "kind": "entity",
+      "@odata.draft.enabled": true,
+      "@UI.FieldGroup#GeneratedGroup.$Type": "UI.FieldGroupType",
+      "@UI.FieldGroup#GeneratedGroup.Data": [
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetTagNumber"
+          },
+          "Label": "Asset Tag Number"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "asset"
+          },
+          "Label": "Asset"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetDescription"
+          },
+          "Label": "Asset Description"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetSubnumber"
+          },
+          "Label": "Asset Sub Number"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "companyCode"
+          }
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "mainAssetNumber"
+          },
+          "Label": "Main Asset Number"
+        }
+      ],
+      "@UI.Facets": [
+        {
+          "$Type": "UI.ReferenceFacet",
+          "ID": "GeneratedFacet1",
+          "Label": "General Information",
+          "Target": "@UI.FieldGroup#GeneratedGroup"
+        },
+        {
+          "$Type": "UI.ReferenceFacet",
+          "Label": "Pruebita",
+          "ID": "Pruebita",
+          "Target": "@UI.Identification"
+        },
+        {
+          "$Type": "UI.ReferenceFacet",
+          "ID": "ChangeHistoryFacet",
+          "Label": "{i18n>ChangeHistory}",
+          "Target": "changes/@UI.PresentationVariant",
+          "@UI.PartOfPreview": false
+        }
+      ],
+      "@UI.LineItem": [
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "asset"
+          },
+          "Label": "Asset"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetSubnumber"
+          },
+          "Label": "SNo."
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetTagNumber"
+          },
+          "Label": "Asset TAG"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "assetDescription"
+          },
+          "Label": "Description"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "status_statusId"
+          },
+          "Label": "Status",
+          "Criticality": {
+            "=": "status.criticality"
+          }
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "costCenter"
+          }
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "companyCode"
+          }
+        }
+      ],
+      "@UI.SelectionFields": [
+        {
+          "=": "companyCode"
+        },
+        {
+          "=": "costCenter"
+        },
+        {
+          "=": "status_statusId"
+        }
+      ],
+      "@UI.Identification": [
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "status.statusDescription"
+          },
+          "Label": "statusDescription"
+        },
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "status_statusId"
+          },
+          "Label": "Status"
+        }
+      ],
+      "@UI.HeaderInfo.TypeName": "Assets",
+      "@UI.HeaderInfo.TypeNamePlural": "Assets",
+      "@UI.HeaderInfo.Title.$Type": "UI.DataField",
+      "@UI.HeaderInfo.Title.Value": {
+        "=": "assetDescription"
+      },
+      "@UI.HeaderInfo.TypeImageUrl": "sap-icon://technical-object",
+      "@UI.HeaderFacets": [
+        {
+          "$Type": "UI.ReferenceFacet",
+          "Label": "Status",
+          "ID": "Status",
+          "Target": "@UI.FieldGroup#Status"
+        }
+      ],
+      "@UI.FieldGroup#Status.$Type": "UI.FieldGroupType",
+      "@UI.FieldGroup#Status.Data": [
+        {
+          "$Type": "UI.DataField",
+          "Value": {
+            "=": "status.statusId"
+          },
+          "Criticality": {
+            "=": "status.criticality"
+          }
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "assets.tracker.Assets"
+          ]
+        },
+        "columns": [
+          "*",
+          {
+            "as": "changes",
+            "cast": {
+              "type": "cds.Association",
+              "cardinality": {
+                "max": "*"
+              },
+              "target": "sap.changelog.ChangeView",
+              "on": [
+                {
+                  "ref": [
+                    "changes",
+                    "entityKey"
+                  ]
+                },
+                "=",
+                {
+                  "ref": [
+                    "ID"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "asset": {
+          "@Common.ValueList.$Type": "Common.ValueListType",
+          "@Common.ValueList.CollectionPath": "Assets",
+          "@Common.ValueList.Parameters": [
+            {
+              "$Type": "Common.ValueListParameterInOut",
+              "LocalDataProperty": {
+                "=": "asset"
+              },
+              "ValueListProperty": "asset"
+            },
+            {
+              "$Type": "Common.ValueListParameterDisplayOnly",
+              "ValueListProperty": "assetDescription"
+            }
+          ],
+          "@Common.ValueList.Label": "AssetValueHelp",
+          "@Common.ValueListWithFixedValues": true,
+          "@changelog": true,
+          "type": "cds.String",
+          "length": 10
+        },
+        "assetSubnumber": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "assetTagNumber": {
+          "@Core.Computed": true,
+          "type": "cds.String",
+          "length": 30,
+          "$calc": {
+            "xpr": [
+              {
+                "ref": [
+                  "asset"
+                ]
+              },
+              "||",
+              {
+                "val": "-"
+              },
+              "||",
+              {
+                "ref": [
+                  "assetSubnumber"
+                ]
+              }
+            ]
+          }
+        },
+        "assetDescription": {
+          "@changelog": true,
+          "type": "cds.String",
+          "length": 40
+        },
+        "inventoryNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "serialNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "companyCode": {
+          "@Common.Label": "Company Code",
+          "type": "cds.String",
+          "length": 4
+        },
+        "costCenter": {
+          "@Common.Label": "Cost Center",
+          "type": "cds.String",
+          "length": 10
+        },
+        "mainAssetNumber": {
+          "type": "cds.String",
+          "length": 8
+        },
+        "attachments": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "targetAspect": "Attachments",
+          "target": "AssetTrackingService.Assets.attachments",
+          "on": [
+            {
+              "ref": [
+                "attachments",
+                "up_"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "status": {
+          "@Common.Text": {
+            "=": "status.statusId"
+          },
+          "@Common.Text.@UI.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@UI.MultiLineText": false,
+          "@Common.ValueList.$Type": "Common.ValueListType",
+          "@Common.ValueList.CollectionPath": "AssetStatus",
+          "@Common.ValueList.Parameters": [
+            {
+              "$Type": "Common.ValueListParameterInOut",
+              "LocalDataProperty": {
+                "=": "status_statusId"
+              },
+              "ValueListProperty": "statusId"
+            }
+          ],
+          "@Common.ValueListWithFixedValues": true,
+          "@changelog": true,
+          "type": "cds.Association",
+          "target": "AssetTrackingService.AssetStatus",
+          "keys": [
+            {
+              "ref": [
+                "statusId"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "AssetTrackingService.AssetStatus": {
+      "kind": "entity",
+      "@odata.draft.enabled": true,
+      "projection": {
+        "from": {
+          "ref": [
+            "assets.tracker.AssetStatus"
+          ]
+        }
+      },
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "statusId": {
+          "@Common.Label": "Status",
+          "@Common.Text": {
+            "=": "statusDescription"
+          },
+          "@Common.Text.@UI.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 2,
+          "enum": {
+            "ASSET_OK": {
+              "val": "00"
+            },
+            "ASSET_DAMAGED": {
+              "val": "01"
+            },
+            "NOT_MATCH_COST_CENTER": {
+              "val": "02"
+            },
+            "WRITE_OFF": {
+              "val": "03"
+            },
+            "SOLD": {
+              "val": "04"
+            }
+          }
+        },
+        "statusDescription": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "criticality": {
+          "type": "cds.Integer"
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "cds.outbox.Messages": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "timestamp": {
+          "type": "cds.Timestamp"
+        },
+        "target": {
+          "type": "cds.String"
+        },
+        "msg": {
+          "type": "cds.LargeString"
+        },
+        "attempts": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "partition": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "lastError": {
+          "type": "cds.LargeString"
+        },
+        "lastAttemptTimestamp": {
+          "type": "cds.Timestamp"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 23
+        },
+        "task": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "appid": {
+          "type": "cds.String",
+          "length": 255
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.changelog.aspect": {
+      "kind": "entity",
+      "@cds.persistence.skip": true,
+      "@UI.Facets": [
+        {
+          "$Type": "UI.ReferenceFacet",
+          "ID": "ChangeHistoryFacet",
+          "Label": "{i18n>ChangeHistory}",
+          "Target": "changes/@UI.PresentationVariant",
+          "@UI.PartOfPreview": false
+        }
+      ],
+      "elements": {
+        "changes": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.changelog.ChangeView",
+          "on": [
+            {
+              "ref": [
+                "changes",
+                "entityKey"
+              ]
+            },
+            "="
+          ]
+        },
+        "ID": {
+          "key": true,
+          "type": "cds.String"
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.changelog.ChangeView": {
+      "kind": "entity",
+      "@readonly": true,
+      "@UI.PresentationVariant.Visualizations": [
+        "@UI.LineItem"
+      ],
+      "@UI.PresentationVariant.RequestAtLeast": [
+        {
+          "=": "parentKey"
+        },
+        {
+          "=": "serviceEntity"
+        },
+        {
+          "=": "serviceEntityPath"
+        },
+        {
+          "=": "valueDataType"
+        }
+      ],
+      "@UI.PresentationVariant.SortOrder": [
+        {
+          "Property": {
+            "=": "createdAt"
+          },
+          "Descending": true
+        }
+      ],
+      "@UI.LineItem": [
+        {
+          "Value": {
+            "=": "modification"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "9%"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdAt"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "12%"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdBy"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "9%"
+          }
+        },
+        {
+          "Value": {
+            "=": "entity"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "11%"
+          }
+        },
+        {
+          "Value": {
+            "=": "objectID"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "14%"
+          }
+        },
+        {
+          "Value": {
+            "=": "attribute"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "9%"
+          }
+        },
+        {
+          "Value": {
+            "=": "valueChangedTo"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "11%"
+          }
+        },
+        {
+          "Value": {
+            "=": "valueChangedFrom"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "11%"
+          }
+        },
+        {
+          "Value": {
+            "=": "parentObjectID"
+          },
+          "@HTML5.CssDefaults": {
+            "width": "14%"
+          },
+          "@UI.Hidden": true
+        }
+      ],
+      "@UI.DeleteHidden": true,
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "sap.changelog.Changes"
+            ]
+          },
+          "columns": [
+            "*",
+            {
+              "ref": [
+                "entityID"
+              ],
+              "as": "objectID"
+            },
+            {
+              "ref": [
+                "parentEntityID"
+              ],
+              "as": "parentObjectID"
+            },
+            {
+              "ref": [
+                "changeLog",
+                "entityKey"
+              ],
+              "as": "entityKey"
+            },
+            {
+              "ref": [
+                "changeLog",
+                "createdAt"
+              ],
+              "as": "createdAt"
+            },
+            {
+              "ref": [
+                "changeLog",
+                "createdBy"
+              ],
+              "as": "createdBy"
+            }
+          ],
+          "excluding": [
+            "entityID",
+            "parentEntityID"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "@UI.Hidden": true,
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "keys": {
+          "@title": "{i18n>Changes.keys}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "attribute": {
+          "@title": "{i18n>Changes.attribute}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "valueChangedFrom": {
+          "@title": "{i18n>Changes.valueChangedFrom}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String",
+          "length": 5000
+        },
+        "valueChangedTo": {
+          "@title": "{i18n>Changes.valueChangedTo}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entity": {
+          "@title": "{i18n>Changes.entity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "serviceEntity": {
+          "@title": "{i18n>Changes.serviceEntity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "parentKey": {
+          "@title": "{i18n>Changes.parentKey}",
+          "type": "cds.String"
+        },
+        "serviceEntityPath": {
+          "@title": "{i18n>Changes.serviceEntityPath}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "modification": {
+          "@title": "{i18n>Changes.modification}",
+          "type": "cds.String",
+          "enum": {
+            "Create": {
+              "val": "create"
+            },
+            "Update": {
+              "val": "update"
+            },
+            "Delete": {
+              "val": "delete"
+            }
+          }
+        },
+        "valueDataType": {
+          "@title": "{i18n>Changes.valueDataType}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "changeLog": {
+          "@title": "{i18n>ChangeLog.ID}",
+          "@UI.Hidden": true,
+          "type": "cds.Association",
+          "target": "sap.changelog.ChangeLog",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "createdAt": {
+          "@title": "{i18n>ChangeLog.createdAt}",
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "type": {
+            "ref": [
+              "managed",
+              "createdAt"
+            ]
+          }
+        },
+        "createdBy": {
+          "@title": "{i18n>ChangeLog.createdBy}",
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": {
+            "ref": [
+              "managed",
+              "createdBy"
+            ]
+          },
+          "length": 255
+        },
+        "objectID": {
+          "@title": "{i18n>Changes.entityID}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "parentObjectID": {
+          "@title": "{i18n>Changes.parentEntityID}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entityKey": {
+          "@title": "{i18n>ChangeLog.entityKey}",
+          "type": "cds.String"
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.changelog.ChangeLog": {
+      "kind": "entity",
+      "includes": [
+        "managed",
+        "cuid"
+      ],
+      "elements": {
+        "createdAt": {
+          "@title": "{i18n>ChangeLog.createdAt}",
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "type": {
+            "ref": [
+              "managed",
+              "createdAt"
+            ]
+          }
+        },
+        "createdBy": {
+          "@title": "{i18n>ChangeLog.createdBy}",
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": {
+            "ref": [
+              "managed",
+              "createdBy"
+            ]
+          },
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "serviceEntity": {
+          "@title": "{i18n>ChangeLog.serviceEntity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entity": {
+          "@title": "{i18n>ChangeLog.entity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entityKey": {
+          "@title": "{i18n>ChangeLog.entityKey}",
+          "type": "cds.String"
+        },
+        "changes": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.changelog.Changes",
+          "on": [
+            {
+              "ref": [
+                "changes",
+                "changeLog"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.changelog.Changes": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "@UI.Hidden": true,
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "keys": {
+          "@title": "{i18n>Changes.keys}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "attribute": {
+          "@title": "{i18n>Changes.attribute}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "valueChangedFrom": {
+          "@title": "{i18n>Changes.valueChangedFrom}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String",
+          "length": 5000
+        },
+        "valueChangedTo": {
+          "@title": "{i18n>Changes.valueChangedTo}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entityID": {
+          "@title": "{i18n>Changes.entityID}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "entity": {
+          "@title": "{i18n>Changes.entity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "serviceEntity": {
+          "@title": "{i18n>Changes.serviceEntity}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "parentEntityID": {
+          "@title": "{i18n>Changes.parentEntityID}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "parentKey": {
+          "@title": "{i18n>Changes.parentKey}",
+          "type": "cds.String"
+        },
+        "serviceEntityPath": {
+          "@title": "{i18n>Changes.serviceEntityPath}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "modification": {
+          "@title": "{i18n>Changes.modification}",
+          "type": "cds.String",
+          "enum": {
+            "Create": {
+              "val": "create"
+            },
+            "Update": {
+              "val": "update"
+            },
+            "Delete": {
+              "val": "delete"
+            }
+          }
+        },
+        "valueDataType": {
+          "@title": "{i18n>Changes.valueDataType}",
+          "type": "cds.String",
+          "length": 5000
+        },
+        "changeLog": {
+          "@title": "{i18n>ChangeLog.ID}",
+          "@UI.Hidden": true,
+          "type": "cds.Association",
+          "target": "sap.changelog.ChangeLog",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ]
+        },
+        "createdAt": {
+          "@title": "{i18n>ChangeLog.createdAt}",
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "type": {
+            "ref": [
+              "managed",
+              "createdAt"
+            ]
+          }
+        },
+        "createdBy": {
+          "@title": "{i18n>ChangeLog.createdBy}",
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": {
+            "ref": [
+              "managed",
+              "createdBy"
+            ]
+          },
+          "length": 255
+        }
+      },
+      "change-tracking-isRootEntity": false,
+      "change-tracking-parentEntity": {
+        "associationName": "changeLog",
+        "entityName": "sap.changelog.ChangeLog"
+      }
+    },
+    "Language": {
+      "kind": "type",
+      "@title": "{i18n>Language}",
+      "@description": "{i18n>LanguageCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Languages",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "Currency": {
+      "kind": "type",
+      "@title": "{i18n>Currency}",
+      "@description": "{i18n>CurrencyCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Currencies",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "Country": {
+      "kind": "type",
+      "@title": "{i18n>Country}",
+      "@description": "{i18n>CountryCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Countries",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "Timezone": {
+      "kind": "type",
+      "type": "cds.Association",
+      "target": "sap.common.Timezones",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "sap.common": {
+      "kind": "context"
+    },
+    "sap.common.Locale": {
+      "kind": "type",
+      "@title": "{i18n>LanguageCode}",
+      "type": "cds.String",
+      "length": 14
+    },
+    "sap.common.Languages": {
+      "kind": "entity",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Languages.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Languages.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.common.Countries": {
+      "kind": "entity",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@title": "{i18n>CountryCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Countries.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Countries.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.common.Currencies": {
+      "kind": "entity",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@title": "{i18n>CurrencyCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3
+        },
+        "symbol": {
+          "@title": "{i18n>CurrencySymbol}",
+          "type": "cds.String",
+          "length": 5
+        },
+        "minorUnit": {
+          "@title": "{i18n>CurrencyMinorUnit}",
+          "type": "cds.Int16"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Currencies.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Currencies.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.common.Timezones": {
+      "kind": "entity",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@title": "{i18n>TimeZoneCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Timezones.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Timezones.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.common.CodeList": {
+      "kind": "aspect",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        }
+      }
+    },
+    "sap.common.TextsAspect": {
+      "kind": "aspect",
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        }
+      }
+    },
+    "sap.common.FlowHistory": {
+      "kind": "aspect",
+      "@cds.persistence.skip": "if-unused",
+      "elements": {
+        "transitions_": {
+          "@odata.draft.enabled": false,
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "targetAspect": {
+            "elements": {
+              "timestamp": {
+                "@cds.on.insert": {
+                  "=": "$now"
+                },
+                "@UI.HiddenFilter": true,
+                "@UI.ExcludeFromNavigationContext": true,
+                "@Core.Immutable": true,
+                "@title": "{i18n>CreatedAt}",
+                "@readonly": true,
+                "key": true,
+                "type": {
+                  "ref": [
+                    "managed",
+                    "createdAt"
+                  ]
+                }
+              },
+              "user": {
+                "@cds.on.insert": {
+                  "=": "$user"
+                },
+                "@UI.HiddenFilter": true,
+                "@UI.ExcludeFromNavigationContext": true,
+                "@Core.Immutable": true,
+                "@title": "{i18n>CreatedBy}",
+                "@readonly": true,
+                "@description": "{i18n>UserID.Description}",
+                "type": {
+                  "ref": [
+                    "managed",
+                    "createdBy"
+                  ]
+                },
+                "length": 255
+              },
+              "status": {
+                "type": "cds.String"
+              },
+              "comment": {
+                "type": "cds.String"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cuid": {
+      "kind": "aspect",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        }
+      }
+    },
+    "managed": {
+      "kind": "aspect",
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        }
+      }
+    },
+    "temporal": {
+      "kind": "aspect",
+      "elements": {
+        "validFrom": {
+          "@cds.valid.from": true,
+          "type": "cds.Timestamp"
+        },
+        "validTo": {
+          "@cds.valid.to": true,
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "User": {
+      "kind": "type",
+      "@title": "{i18n>UserID}",
+      "@description": "{i18n>UserID.Description}",
+      "type": "cds.String",
+      "length": 255
+    },
+    "malwareScanner": {
+      "@source": "@cap-js/attachments/srv/malware-scanner/malwareScanner.cds",
+      "kind": "service",
+      "@protocol": "none",
+      "@impl": "./malwareScanner-mocked"
+    },
+    "malwareScanner.ScanAttachmentsFile": {
+      "kind": "event",
+      "elements": {
+        "target": {
+          "type": "cds.String"
+        },
+        "keys": {
+          "type": "cds.Map"
+        }
+      }
+    },
+    "malwareScanner.scan": {
+      "kind": "action",
+      "params": {
+        "file": {
+          "type": "cds.LargeBinary"
+        }
+      },
+      "returns": {
+        "elements": {
+          "isMalware": {
+            "type": "cds.Boolean"
+          },
+          "encryptedContentDetected": {
+            "type": "cds.Boolean"
+          },
+          "scanSize": {
+            "type": "cds.Integer"
+          },
+          "finding": {
+            "type": "cds.String"
+          },
+          "mimeType": {
+            "type": "cds.String"
+          },
+          "hash": {
+            "type": "cds.String"
+          }
+        }
+      }
+    },
+    "Attachments": {
+      "kind": "aspect",
+      "@Capabilities.UpdateRestrictions.NonUpdateableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@UI.HeaderInfo.TypeName": "{i18n>Attachment}",
+      "@UI.HeaderInfo.TypeNamePlural": "{i18n>Attachments}",
+      "@UI.LineItem": [
+        {
+          "Value": {
+            "=": "content"
+          }
+        },
+        {
+          "Value": {
+            "=": "status"
+          },
+          "Criticality": {
+            "=": "statusNav.criticality"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdAt"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdBy"
+          }
+        },
+        {
+          "Value": {
+            "=": "note"
+          }
+        }
+      ],
+      "@Capabilities.SortRestrictions.NonSortableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@_is_media_data": true,
+      "@UI.MediaResource.Stream": {
+        "=": "content"
+      },
+      "includes": [
+        "sap.attachments.Attachments"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "url": {
+          "@UI.Hidden": true,
+          "type": "cds.String"
+        },
+        "content": {
+          "@Core.ContentDisposition.Filename": {
+            "=": "filename"
+          },
+          "@Core.ContentDisposition.Type": "inline",
+          "@title": "{i18n>Attachment}",
+          "@Core.MediaType": {
+            "=": "mimeType"
+          },
+          "@odata.draft.skip": true,
+          "type": "cds.LargeBinary"
+        },
+        "mimeType": {
+          "@title": "{i18n>MediaType}",
+          "@Core.IsMediaType": true,
+          "type": "cds.String",
+          "default": {
+            "val": "application/octet-stream"
+          }
+        },
+        "filename": {
+          "@title": "{i18n>FileName}",
+          "type": "cds.String"
+        },
+        "hash": {
+          "@UI.Hidden": true,
+          "@Core.Computed": true,
+          "type": "cds.String"
+        },
+        "status": {
+          "@title": "{i18n>ScanStatus}",
+          "@Common.Text": {
+            "=": "statusNav.name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@readonly": true,
+          "type": "cds.String",
+          "default": {
+            "val": "Unscanned"
+          }
+        },
+        "statusNav": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "sap.attachments.ScanStates",
+          "on": [
+            {
+              "ref": [
+                "statusNav",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "status"
+              ]
+            }
+          ]
+        },
+        "lastScan": {
+          "@title": "{i18n>LastScan}",
+          "@Core.Computed": true,
+          "type": "cds.Timestamp"
+        },
+        "note": {
+          "@title": "{i18n>Note}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String"
+        }
+      }
+    },
+    "sap.attachments": {
+      "kind": "context"
+    },
+    "sap.attachments.MediaData": {
+      "kind": "aspect",
+      "@_is_media_data": true,
+      "@UI.MediaResource.Stream": {
+        "=": "content"
+      },
+      "elements": {
+        "url": {
+          "@UI.Hidden": true,
+          "type": "cds.String"
+        },
+        "content": {
+          "@title": "{i18n>Attachment}",
+          "@Core.MediaType": {
+            "=": "mimeType"
+          },
+          "@odata.draft.skip": true,
+          "type": "cds.LargeBinary"
+        },
+        "mimeType": {
+          "@title": "{i18n>MediaType}",
+          "@Core.IsMediaType": true,
+          "type": "cds.String",
+          "default": {
+            "val": "application/octet-stream"
+          }
+        },
+        "filename": {
+          "@title": "{i18n>FileName}",
+          "type": "cds.String"
+        },
+        "hash": {
+          "@UI.Hidden": true,
+          "@Core.Computed": true,
+          "type": "cds.String"
+        },
+        "status": {
+          "@title": "{i18n>ScanStatus}",
+          "@Common.Text": {
+            "=": "statusNav.name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@readonly": true,
+          "type": "cds.String",
+          "default": {
+            "val": "Unscanned"
+          }
+        },
+        "statusNav": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "sap.attachments.ScanStates",
+          "on": [
+            {
+              "ref": [
+                "statusNav",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "status"
+              ]
+            }
+          ]
+        },
+        "lastScan": {
+          "@title": "{i18n>LastScan}",
+          "@Core.Computed": true,
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "sap.attachments.ScanStates": {
+      "kind": "entity",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>ScanStatus}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 64
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 32,
+          "enum": {
+            "Unscanned": {},
+            "Scanning": {},
+            "Infected": {},
+            "Clean": {},
+            "Failed": {}
+          }
+        },
+        "criticality": {
+          "@UI.Hidden": true,
+          "type": "cds.Integer"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.attachments.ScanStates.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.attachments.ScanStates.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "sap.attachments.Attachments": {
+      "kind": "aspect",
+      "@Capabilities.UpdateRestrictions.NonUpdateableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@UI.HeaderInfo.TypeName": "{i18n>Attachment}",
+      "@UI.HeaderInfo.TypeNamePlural": "{i18n>Attachments}",
+      "@UI.LineItem": [
+        {
+          "Value": {
+            "=": "content"
+          }
+        },
+        {
+          "Value": {
+            "=": "status"
+          },
+          "Criticality": {
+            "=": "statusNav.criticality"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdAt"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdBy"
+          }
+        },
+        {
+          "Value": {
+            "=": "note"
+          }
+        }
+      ],
+      "@Capabilities.SortRestrictions.NonSortableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@_is_media_data": true,
+      "@UI.MediaResource.Stream": {
+        "=": "content"
+      },
+      "includes": [
+        "cuid",
+        "managed",
+        "sap.attachments.MediaData"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "url": {
+          "@UI.Hidden": true,
+          "type": "cds.String"
+        },
+        "content": {
+          "@Core.ContentDisposition.Filename": {
+            "=": "filename"
+          },
+          "@Core.ContentDisposition.Type": "inline",
+          "@title": "{i18n>Attachment}",
+          "@Core.MediaType": {
+            "=": "mimeType"
+          },
+          "@odata.draft.skip": true,
+          "type": "cds.LargeBinary"
+        },
+        "mimeType": {
+          "@title": "{i18n>MediaType}",
+          "@Core.IsMediaType": true,
+          "type": "cds.String",
+          "default": {
+            "val": "application/octet-stream"
+          }
+        },
+        "filename": {
+          "@title": "{i18n>FileName}",
+          "type": "cds.String"
+        },
+        "hash": {
+          "@UI.Hidden": true,
+          "@Core.Computed": true,
+          "type": "cds.String"
+        },
+        "status": {
+          "@title": "{i18n>ScanStatus}",
+          "@Common.Text": {
+            "=": "statusNav.name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@readonly": true,
+          "type": "cds.String",
+          "default": {
+            "val": "Unscanned"
+          }
+        },
+        "statusNav": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "sap.attachments.ScanStates",
+          "on": [
+            {
+              "ref": [
+                "statusNav",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "status"
+              ]
+            }
+          ]
+        },
+        "lastScan": {
+          "@title": "{i18n>LastScan}",
+          "@Core.Computed": true,
+          "type": "cds.Timestamp"
+        },
+        "note": {
+          "@title": "{i18n>Note}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String"
+        }
+      }
+    },
+    "assets.tracker.Assets.attachments": {
+      "kind": "entity",
+      "@Capabilities.UpdateRestrictions.NonUpdateableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@UI.HeaderInfo.TypeName": "{i18n>Attachment}",
+      "@UI.HeaderInfo.TypeNamePlural": "{i18n>Attachments}",
+      "@UI.LineItem": [
+        {
+          "Value": {
+            "=": "content"
+          }
+        },
+        {
+          "Value": {
+            "=": "status"
+          },
+          "Criticality": {
+            "=": "statusNav.criticality"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdAt"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdBy"
+          }
+        },
+        {
+          "Value": {
+            "=": "note"
+          }
+        }
+      ],
+      "@Capabilities.SortRestrictions.NonSortableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@_is_media_data": true,
+      "@UI.MediaResource.Stream": {
+        "=": "content"
+      },
+      "includes": [
+        "Attachments"
+      ],
+      "elements": {
+        "up_": {
+          "key": true,
+          "type": "cds.Association",
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "target": "assets.tracker.Assets",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ],
+          "notNull": true
+        },
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "url": {
+          "@UI.Hidden": true,
+          "type": "cds.String"
+        },
+        "content": {
+          "@Core.ContentDisposition.Filename": {
+            "=": "filename"
+          },
+          "@Core.ContentDisposition.Type": "inline",
+          "@title": "{i18n>Attachment}",
+          "@Core.MediaType": {
+            "=": "mimeType"
+          },
+          "@odata.draft.skip": true,
+          "type": "cds.LargeBinary"
+        },
+        "mimeType": {
+          "@title": "{i18n>MediaType}",
+          "@Core.IsMediaType": true,
+          "type": "cds.String",
+          "default": {
+            "val": "application/octet-stream"
+          }
+        },
+        "filename": {
+          "@title": "{i18n>FileName}",
+          "type": "cds.String"
+        },
+        "hash": {
+          "@UI.Hidden": true,
+          "@Core.Computed": true,
+          "type": "cds.String"
+        },
+        "status": {
+          "@title": "{i18n>ScanStatus}",
+          "@Common.Text": {
+            "=": "statusNav.name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@readonly": true,
+          "type": "cds.String",
+          "default": {
+            "val": "Unscanned"
+          }
+        },
+        "statusNav": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "sap.attachments.ScanStates",
+          "on": [
+            {
+              "ref": [
+                "statusNav",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "status"
+              ]
+            }
+          ]
+        },
+        "lastScan": {
+          "@title": "{i18n>LastScan}",
+          "@Core.Computed": true,
+          "type": "cds.Timestamp"
+        },
+        "note": {
+          "@title": "{i18n>Note}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String"
+        }
+      },
+      "change-tracking-isRootEntity": false,
+      "change-tracking-parentEntity": {
+        "associationName": "up_",
+        "entityName": "assets.tracker.Assets"
+      }
+    },
+    "AssetTrackingService.Assets.attachments": {
+      "kind": "entity",
+      "@cds.autoexposed": true,
+      "@Capabilities.UpdateRestrictions.NonUpdateableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@UI.HeaderInfo.TypeName": "{i18n>Attachment}",
+      "@UI.HeaderInfo.TypeNamePlural": "{i18n>Attachments}",
+      "@UI.LineItem": [
+        {
+          "Value": {
+            "=": "content"
+          }
+        },
+        {
+          "Value": {
+            "=": "status"
+          },
+          "Criticality": {
+            "=": "statusNav.criticality"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdAt"
+          }
+        },
+        {
+          "Value": {
+            "=": "createdBy"
+          }
+        },
+        {
+          "Value": {
+            "=": "note"
+          }
+        }
+      ],
+      "@Capabilities.SortRestrictions.NonSortableProperties": [
+        {
+          "=": "content"
+        }
+      ],
+      "@_is_media_data": true,
+      "@UI.MediaResource.Stream": {
+        "=": "content"
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "assets.tracker.Assets.attachments"
+          ]
+        }
+      },
+      "elements": {
+        "up_": {
+          "key": true,
+          "type": "cds.Association",
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "target": "AssetTrackingService.Assets",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ]
+            }
+          ],
+          "notNull": true
+        },
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "User",
+          "length": 255
+        },
+        "url": {
+          "@UI.Hidden": true,
+          "type": "cds.String"
+        },
+        "content": {
+          "@Core.ContentDisposition.Filename": {
+            "=": "filename"
+          },
+          "@Core.ContentDisposition.Type": "inline",
+          "@title": "{i18n>Attachment}",
+          "@Core.MediaType": {
+            "=": "mimeType"
+          },
+          "@odata.draft.skip": true,
+          "type": "cds.LargeBinary"
+        },
+        "mimeType": {
+          "@title": "{i18n>MediaType}",
+          "@Core.IsMediaType": true,
+          "type": "cds.String",
+          "default": {
+            "val": "application/octet-stream"
+          }
+        },
+        "filename": {
+          "@title": "{i18n>FileName}",
+          "type": "cds.String"
+        },
+        "hash": {
+          "@UI.Hidden": true,
+          "@Core.Computed": true,
+          "type": "cds.String"
+        },
+        "status": {
+          "@title": "{i18n>ScanStatus}",
+          "@Common.Text": {
+            "=": "statusNav.name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "@readonly": true,
+          "type": "cds.String",
+          "default": {
+            "val": "Unscanned"
+          }
+        },
+        "statusNav": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "AssetTrackingService.ScanStates",
+          "on": [
+            {
+              "ref": [
+                "statusNav",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "status"
+              ]
+            }
+          ]
+        },
+        "lastScan": {
+          "@title": "{i18n>LastScan}",
+          "@Core.Computed": true,
+          "type": "cds.Timestamp"
+        },
+        "note": {
+          "@title": "{i18n>Note}",
+          "@UI.MultiLineText": true,
+          "type": "cds.String"
+        }
+      },
+      "change-tracking-isRootEntity": false,
+      "change-tracking-parentEntity": {
+        "associationName": "up_",
+        "entityName": "AssetTrackingService.Assets"
+      }
+    },
+    "sap.common.Languages.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        }
+      },
+      "change-tracking-isRootEntity": false
+    },
+    "sap.common.Countries.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>CountryCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3
+        }
+      },
+      "change-tracking-isRootEntity": false
+    },
+    "sap.common.Currencies.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>CurrencyCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3
+        }
+      },
+      "change-tracking-isRootEntity": false
+    },
+    "sap.common.Timezones.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>TimeZoneCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        }
+      },
+      "change-tracking-isRootEntity": false
+    },
+    "sap.attachments.ScanStates.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>ScanStatus}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 64
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 32,
+          "enum": {
+            "Unscanned": {},
+            "Scanning": {},
+            "Infected": {},
+            "Clean": {},
+            "Failed": {}
+          }
+        }
+      },
+      "change-tracking-isRootEntity": false
+    },
+    "AssetTrackingService.ScanStates": {
+      "kind": "entity",
+      "@cds.autoexposed": true,
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "projection": {
+        "from": {
+          "ref": [
+            "sap.attachments.ScanStates"
+          ]
+        }
+      },
+      "elements": {
+        "name": {
+          "@title": "{i18n>ScanStatus}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 64
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 32,
+          "enum": {
+            "Unscanned": {},
+            "Scanning": {},
+            "Infected": {},
+            "Clean": {},
+            "Failed": {}
+          }
+        },
+        "criticality": {
+          "@UI.Hidden": true,
+          "type": "cds.Integer"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "AssetTrackingService.ScanStates.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "AssetTrackingService.ScanStates.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "change-tracking-isRootEntity": true
+    },
+    "AssetTrackingService.ScanStates.texts": {
+      "kind": "entity",
+      "@cds.autoexposed": true,
+      "@odata.draft.enabled": false,
+      "projection": {
+        "from": {
+          "ref": [
+            "sap.attachments.ScanStates.texts"
+          ]
+        }
+      },
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "sap.common.Locale",
+          "length": 14
+        },
+        "name": {
+          "@title": "{i18n>ScanStatus}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 64
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@Common.TextArrangement": {
+            "#": "TextOnly"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 32,
+          "enum": {
+            "Unscanned": {},
+            "Scanning": {},
+            "Infected": {},
+            "Clean": {},
+            "Failed": {}
+          }
+        }
+      },
+      "change-tracking-isRootEntity": false
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v6.9.2",
+    "compilerVersion": "6.9.2",
+    "compilerCsnFlavor": "inferred",
+    "flavor": "inferred",
+    "sap.changelog.enhanced": true
+  },
+  "$version": "2.0"
+}
